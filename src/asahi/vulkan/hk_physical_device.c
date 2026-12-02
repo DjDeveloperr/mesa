@@ -1428,7 +1428,9 @@ hk_get_device_properties(const struct agx_device *dev,
       .minMemoryMapAlignment = os_page_size,
       .minTexelBufferOffsetAlignment = HK_MIN_TEXEL_BUFFER_ALIGNMENT,
       .minUniformBufferOffsetAlignment = HK_MIN_UBO_ALIGNMENT,
-      .minStorageBufferOffsetAlignment = HK_MIN_SSBO_ALIGNMENT,
+      .minStorageBufferOffsetAlignment =
+         dev->chip == AGX_CHIP_G16G ? HK_MIN_SSBO_ALIGNMENT_G16G
+                                    : HK_MIN_SSBO_ALIGNMENT,
       .minTexelOffset = -8,
       .maxTexelOffset = 7,
       .minTexelGatherOffset = -8,
