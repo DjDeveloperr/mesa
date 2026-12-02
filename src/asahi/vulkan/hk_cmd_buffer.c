@@ -4147,8 +4147,7 @@ hk_g17p_launch_record(struct hk_cmd_buffer *cmd, struct hk_g17p_launch *launch,
    uint16_t push_min_B = HK_MAX_PUSH_SIZE;
    uint16_t push_max_B = 0;
    bool all_inline_push =
-      (agx_chip_native_hal200(dev->dev.chip) ||
-       agx_chip_g17_m5(dev->dev.chip)) &&
+      agx_chip_native_or_m5(dev->dev.chip) &&
       s->info.stage == MESA_SHADER_VERTEX && !s->b.info.has_preamble &&
       !s->info.agx3_gen1_fragment_rq && !gfx->g17p_hoisted_preamble_va &&
       count > 0;
@@ -4945,8 +4944,7 @@ hk_agx3_push_bypass_ioto_prepare(struct hk_cmd_buffer *cmd, struct hk_shader *s,
    fast->vs_push_read_dwords = 0;
 
    s = hk_linked_shader_source(s, linked);
-   if ((!agx_chip_native_hal200(dev->dev.chip) &&
-        !agx_chip_g17_m5(dev->dev.chip)) ||
+   if (!agx_chip_native_or_m5(dev->dev.chip) ||
        s->info.stage != MESA_SHADER_VERTEX || s->info.agx3_gen1_fragment_rq ||
        !gfx->root || gfx->g17p_hoisted_preamble_va)
       return false;
@@ -5634,8 +5632,7 @@ hk_agx3_upload_graphics_program(struct hk_cmd_buffer *cmd,
    struct hk_g17p_graphics_ioto_cache_entry *cached = &agfx->g17p_ioto[stage];
    const uint64_t root =
       stage && !s->info.agx3_gen1_fragment_rq &&
-            (agx_chip_g17_m5(dev->dev.chip) ||
-             agx_chip_native_hal200(dev->dev.chip))
+            agx_chip_native_or_m5(dev->dev.chip)
          ? hk_agx3_fragment_root(cmd, s)
          : agfx->root;
    const struct hk_shader *hw_vs =
@@ -5681,8 +5678,7 @@ hk_agx3_try_push_only_vs_program(struct hk_cmd_buffer *cmd, struct hk_shader *s,
    struct hk_descriptor_state *desc = &gfx->descriptors;
 
    s = hk_linked_shader_source(s, linked);
-   if ((!agx_chip_native_hal200(dev->dev.chip) &&
-        !agx_chip_g17_m5(dev->dev.chip)) ||
+   if (!agx_chip_native_or_m5(dev->dev.chip) ||
        s->info.stage != MESA_SHADER_VERTEX || s->info.agx3_gen1_fragment_rq ||
        !gfx->root || gfx->g17p_hoisted_preamble_va ||
        !hk_root_bypass_dirty(desc))
